@@ -7,13 +7,15 @@ on:
     - cron: '0 7-9 * * *'
     # Gunduz oncesi: TSI 13:00 ve 13:30 (UTC 10:00, 10:30)
     - cron: '0,30 10 * * *'
-    # Yaris penceresi: TSI 14:00 - 18:45 arasi her 15 dk (UTC 11:00 - 15:45)
-    - cron: '*/15 11-15 * * *'
-    # Aksam 2. Altili kapanisi: TSI 19:00, 19:15 ve 19:30 (UTC 16:00 - 16:30)
-    - cron: '0,15,30 16 * * *'
+    # Gunduz + Gece yaris penceresi: TSI 14:00 - 21:45 arasi her 15 dk (UTC 11:00 - 18:45)
+    - cron: '*/15 11-18 * * *'
 
 permissions:
   contents: write
+
+concurrency:
+  group: agf-collector
+  cancel-in-progress: false
 
 jobs:
   collect-agf:
@@ -37,6 +39,7 @@ jobs:
           git add data/agf_snapshots/
           if ! git diff --cached --quiet; then
             git commit -m "AGF kesiti $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git pull --rebase --autostash
             git push
           else
             echo "Yeni veri degisikligi yok."
